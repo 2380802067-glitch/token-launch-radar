@@ -28,6 +28,44 @@
 //
 // The calibration (every category's multiple and token rate, the global medians) is part of the
 // dashboard's data, so the page shows the same numbers the board was scored with.
+//
+// The farm plan: every ranked row carries a seven-step plan, built from that protocol's own
+// snapshot fields and nothing else, so the plan is reproducible from the board alone.
+//
+//   step 1  Follow the protocol's own channels and watch for a token announcement; the plan
+//           names the protocol, never a generic "follow the project", because the farmer
+//           needs to know exactly which account to watch.
+//   step 2  Use the protocol on its live chains, in the order the snapshot lists them; the
+//           first chain is the one with the deepest liquidity, so it is where the first
+//           transaction should land.
+//   step 3  Size the first position from the protocol's TVL: a larger TVL means deeper pools
+//           and less slippage, so the plan scales the suggested size with TVL, never a flat
+//           dollar amount that would be reckless on a thin pool and trivial on a deep one.
+//   step 4  Repeat the core action on a weekly cadence while the seven-day change stays
+//           positive; the plan ties the cadence to the growth figure, so a cooling protocol
+//           does not get the same weekly push as one still climbing.
+//   step 5  Spread the activity across the protocol's chains, one chain per week, up to five;
+//           chain breadth is part of the implied value, so the plan turns that breadth into
+//           concrete steps instead of leaving it as a number.
+//   step 6  Watch the category's token rate: in a category where most protocols already have
+//           tokens, the plan flags the launch as nearer and shortens the waiting window; in
+//           a category where few have launched, it says so plainly and keeps the window long.
+//   step 7  Set the exit: take the implied value as the target and the category multiple as
+//           the sanity check; if the token launches far above the implied value, the plan
+//           says to trim, because the model's own calibration says the launch is rich.
+//
+// The board's rows are sorted by implied value, highest first, and the rank is the row's
+// position in that order — no second sort key, no tie-break by name, so two runs on the same
+// snapshot produce the same order byte for byte. The dashboard recomputes a row from its own
+// fields and checks it equals the board's row, which is how a reader knows the board and the
+// page agree; a mismatch is a bug, not a rounding choice, because every figure is an integer
+// after the implied value is rounded and the rest of the row is copied, not recomputed.
+//
+// What the model never does: it never invents a protocol, a chain, a TVL or a price; every
+// number on the board traces to a field in the snapshot or to a calibration the snapshot's
+// live-token protocols produced. A protocol with no TVL, no chains, or no category is left
+// out of the ranked board rather than guessed at, and the live-token view is a separate tab
+// so a launched token's market cap is never mistaken for a pre-token protocol's implied value.
 
 /** The snapshot's protocol entry: exactly the ten fields the sealed input carries. */
 export interface SnapshotProtocol {
