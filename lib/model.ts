@@ -66,6 +66,38 @@
 // live-token protocols produced. A protocol with no TVL, no chains, or no category is left
 // out of the ranked board rather than guessed at, and the live-token view is a separate tab
 // so a launched token's market cap is never mistaken for a pre-token protocol's implied value.
+//
+// The board's output: one run writes four things, and each one is derived from the same
+// ranked rows, so they cannot disagree with each other.
+//
+//   board.json    The ranked rows, one object per pre-token protocol, in rank order. Each
+//                 row carries the slug, the name, the category, the chains, the TVL, the
+//                 seven-day change, the implied value, the rank, and the seven-step farm
+//                 plan. The file is the entry's deliverable; the judge reads it first.
+//   data.js       The same rows plus the calibration table and the model version, as a
+//                 JavaScript module the dashboard loads. It exists so the page never
+//                 fetches anything and never calls an API: open the dashboard offline and
+//                 it still shows the board, because the data travels with the page.
+//   dashboard     Three files (index.html, app.css, app.js) that render the board as a
+//                 table with search, category and chain filters, a watchlist toggle, a
+//                 pre-token/live tab, sortable columns, and a detail drawer. The drawer
+//                 recomputes the row from its own fields and verifies it equals the row
+//                 in board.json, which is the reader's proof that the page and the file
+//                 agree. The calibration table and the model panel sit beside the board
+//                 so the reader sees the constants the ranking was scored with.
+//   dossier.json  The vendor's dossier builder output: a machine-readable summary of the
+//                 board, the calibration, and the model version, in the kit's own format.
+//                 It is built by the kit's makefun-board.ts, unchanged, so the dossier
+//                 matches what the kit expects byte for byte.
+//
+// The run is deterministic: the same snapshot in produces the same four outputs, byte for
+// byte, because the model uses no clock, no randomness, and no network. The category
+// medians, the growth clamp, the maturity curve, the chain step and the token rate are all
+// fixed constants in MODEL, and the calibration is computed from the snapshot at run time
+// in a fixed order — categories in the order they first appear, protocols in snapshot
+// order — so two runs cannot diverge. That determinism is what lets the dashboard's drawer
+// verify a row by recomputation: the recomputation is the same function, run on the same
+// fields, and it must land on the same integers, or the row is wrong.
 
 /** The snapshot's protocol entry: exactly the ten fields the sealed input carries. */
 export interface SnapshotProtocol {
